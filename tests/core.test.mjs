@@ -6,7 +6,7 @@ import {
   exampleFor,
   parseInput,
   storageKeys,
-} from "../src/core.js";
+} from "../extension/core.js";
 
 test("response assertions resolve escaped JSON Pointer keys and arrays", () => {
   assert.deepEqual(

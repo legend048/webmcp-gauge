@@ -1,15 +1,15 @@
 # WebMCP Gauge
 
-Gauge is a Chrome extension for developers who maintain WebMCP-enabled pages. Click its toolbar icon to inspect the current document in a separate workspace. Run a tool, save a repeatable response check and compare definitions after the next release.
+Gauge is a Chrome extension for developers who maintain WebMCP-enabled pages. Click its toolbar icon to inspect the current document in Chrome’s side panel. Select **Open in tab** for the full-size workspace. Run a tool, save a repeatable response check and compare definitions after the next release.
 
-![Gauge inspecting a native WebMCP tool](store/inspector.png)
+![Gauge showing the Fieldwork tool catalog beside the shop](store/side-panel.png)
 
 ## Install locally
 
 1. Use Chrome 155 or newer. Enable **WebMCP for testing** at `chrome://flags/#enable-webmcp-testing` and relaunch Chrome if native discovery is unavailable.
-2. Extract the release ZIP to a folder. For a source checkout, run `npm ci` and `npm run build` with Node 22.12 or later.
-3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the extracted folder or the generated `dist` directory.
-4. Open the website you want to inspect and click **WebMCP Gauge** in the Chrome Extensions menu. The default keyboard shortcut is **Alt+Shift+U** when available.
+2. Extract the release ZIP to a folder, or use the repository’s ready-to-load `extension` folder.
+3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the extracted folder or the repository’s `extension` directory. If Gauge is already loaded from the updated folder, click **Reload** on its card.
+4. Open the website you want to inspect and click **WebMCP Gauge** in the Chrome Extensions menu. The panel opens beside that website. Use **Open in tab** and **Open in side panel** to switch layouts. Both views use the same saved tests and baselines. The default keyboard shortcut is **Alt+Shift+U** when available.
 
 ## Try a complete test
 
@@ -37,7 +37,7 @@ npm run test:browser
 npm run build
 ```
 
-The browser tests load the production extension with its shipping permissions, use Chrome’s toolbar action, exercise native discovery and execution, check response assertions and saved baselines, and launch a second browser with WebMCP disabled for the markup fallback. Build output is in `dist/` and `release/`.
+The browser tests open Chrome’s native side panel through the toolbar, run a tool in the panel, open the full workspace, exercise native discovery and execution, check response assertions and saved baselines, and launch a second browser with WebMCP disabled for the markup fallback. Build output is in `dist/` and `release/`.
 
 ## Existing tools reviewed
 

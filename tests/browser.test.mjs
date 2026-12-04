@@ -3,12 +3,15 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { attachPanel } from "./panel.mjs";
 import { startDemo } from "../demo/server.mjs";
 
-const extension = fileURLToPath(new URL("../dist", import.meta.url));
 const shots = fileURLToPath(new URL("../test-results/", import.meta.url));
 
 async function setup(t, native) {
+  const extension = fileURLToPath(
+    new URL(native ? "../dist" : "../extension", import.meta.url),
+  );
   const { server, url } = await startDemo();
   t.after(() => server.close());
   const browser = await chromium.launchPersistentContext("", {
@@ -28,19 +31,67 @@ async function setup(t, native) {
   });
   const target = await browser.newPage();
   await target.goto(url);
-  const worker = browser.serviceWorkers().find((item) => new URL(item.url()).host === id)
-    ?? await browser.waitForEvent("serviceworker", { predicate: item => new URL(item.url()).host === id, timeout: 10000 });
-  assert.equal(await worker.evaluate(() => chrome.action.onClicked.hasListeners()), true);
+  const worker =
+    browser.serviceWorkers().find((item) => new URL(item.url()).host === id) ??
+    (await browser.waitForEvent("serviceworker", {
+      predicate: (item) => new URL(item.url()).host === id,
+      timeout: 10000,
+    }));
+  assert.equal(
+    await worker.evaluate(() => chrome.action.onClicked.hasListeners()),
+    true,
+  );
   async function openInspector() {
     const { targetInfos } = await rootSession.send("Target.getTargets", {
       filter: [{ type: "tab" }],
     });
     const tab = targetInfos.find((item) => item.url === target.url());
-    const opened = browser.waitForEvent("page", { timeout: 10000 });
     await rootSession.send("Extensions.triggerAction", {
       id,
       targetId: tab.targetId,
     });
+    const panel = await attachPanel(rootSession, id);
+    const status = native ? "Native WebMCP" : "Markup only";
+    await panel.waitFor("innerWidth >= 320");
+    await panel.waitFor(
+      'document.getElementById("connection")?.textContent === ' +
+        JSON.stringify(status),
+    );
+    assert.equal(
+      await panel.evaluate(
+        '(async () => (await chrome.runtime.getContexts({contextTypes: ["SIDE_PANEL"], documentUrls: [location.href]})).length)()',
+      ),
+      1,
+    );
+    assert.equal(
+      await panel.evaluate(
+        "document.documentElement.scrollWidth <= innerWidth",
+      ),
+      true,
+    );
+    assert.equal(
+      await panel.evaluate('document.getElementById("targetName").textContent'),
+      new URL(url).host + "/",
+    );
+    if (native) {
+      await panel.evaluate(
+        'Array.from(document.querySelectorAll(".tool-item")).find(b => b.textContent === "get_reading").click()',
+      );
+      await panel.evaluate(
+        'Array.from(document.querySelectorAll(".actions button")).find(b => b.textContent === "Run tool").click()',
+      );
+      await panel.waitFor(
+        'document.querySelector(".response .status")?.textContent.startsWith("Completed")',
+      );
+      assert.equal(
+        await panel.evaluate(
+          'JSON.parse(document.querySelector(".response pre").textContent).temperatureC',
+        ),
+        18.4,
+      );
+    }
+    const opened = browser.waitForEvent("page", { timeout: 10000 });
+    await panel.evaluate('document.getElementById("switchView").click()');
     const inspector = await opened;
     await inspector.waitForURL("chrome-extension://" + id + "/desk.html*");
     await inspector

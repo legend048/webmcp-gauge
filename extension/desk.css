@@ -174,8 +174,13 @@ main {
 .slash {
   opacity: 0.55;
 }
-.toplink {
+.view-actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toplink {
   display: inline-flex;
   gap: 5px;
   align-items: center;
@@ -752,6 +757,13 @@ dialog .actions {
   }
   .section-card .row {
     flex-wrap: wrap;
+  }
+  .crumb .crumb-title,
+  .crumb .slash {
+    display: none;
+  }
+  .view-actions {
+    gap: 5px;
   }
   .crumb {
     padding: 0 10px;

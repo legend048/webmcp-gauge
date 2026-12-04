@@ -1,10 +1,11 @@
+import { openSidePanel, openWorkspace } from "./workspace.js";
+
 chrome.action.onClicked.addListener(async (tab) => {
   if (!Number.isInteger(tab.id)) return;
-  const url = new URL(chrome.runtime.getURL("desk.html"));
-  url.searchParams.set("tab", String(tab.id));
-  await chrome.tabs.create({
-    url: url.href,
-    windowId: tab.windowId,
-    index: tab.index + 1,
-  });
+  try {
+    await openSidePanel(tab.id);
+  } catch (error) {
+    console.warn("Chrome could not open the side panel.", error.message);
+    await openWorkspace(tab.id);
+  }
 });

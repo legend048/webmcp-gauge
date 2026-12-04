@@ -86,16 +86,19 @@
       </nav>
       <div class="rail-foot">
         <svg><use href="#i-lock" /></svg><span>Local workspace</span
-        ><small>v1.0</small>
+        ><small>v1.1</small>
       </div>
     </aside>
     <main>
       <header class="crumb">
         <span class="crumb-title">Workspace</span><span class="slash">/</span
-        ><span id="crumbPage">Tool inspector</span
-        ><button id="openPage" class="toplink" disabled>
-          Open target page <svg><use href="#i-go" /></svg>
-        </button>
+        ><span id="crumbPage">Tool inspector</span>
+        <div class="view-actions">
+          <button id="switchView" class="toplink" disabled></button>
+          <button id="openPage" class="toplink" disabled>
+            Open target page <svg><use href="#i-go" /></svg>
+          </button>
+        </div>
       </header>
       <div class="body">
         <div class="pagehead">
@@ -131,7 +134,16 @@
             /></label>
             <div id="toolList" class="tool-list"></div>
           </aside>
-          <article class="card detail" id="detail"></article>
+          <article class="card detail" id="detail">
+            <div class="empty">
+              <h3>Starting Gauge…</h3>
+              <p>
+                If this screen stays here, load the extension folder in
+                chrome://extensions and open Gauge from the toolbar on the page
+                you want to inspect.
+              </p>
+            </div>
+          </article>
         </section>
         <section id="testsView" hidden></section>
         <section id="changesView" hidden></section>

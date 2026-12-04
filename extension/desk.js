@@ -1,3 +1,4 @@
+import { openSidePanel, openWorkspace } from "./workspace.js";
 import { callPage } from "./bridge.js";
 import {
   assertAt,
@@ -10,7 +11,9 @@ import {
 import { validate } from "./validate.js";
 
 const $ = (id) => document.getElementById(id);
-const tabParam = new URLSearchParams(location.search).get("tab");
+const query = new URLSearchParams(location.search);
+const panel = query.get("view") === "panel";
+const tabParam = query.get("tab");
 const tabId = /^\d+$/.test(tabParam ?? "") ? Number(tabParam) : null;
 let page = null,
   selected = "",
@@ -74,6 +77,28 @@ function notice(message = "") {
 const getTool = () => page?.tools.find((tool) => tool.name === selected);
 const keys = () => storageKeys(page.page.origin, page.page.path);
 
+async function scanPage(id) {
+  let timer;
+  try {
+    return await Promise.race([
+      callPage(id, { kind: "scan" }),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(
+              new Error(
+                "The page did not return its tool catalog within 12 seconds. Let it finish loading, then refresh the catalog.",
+              ),
+            ),
+          12_000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function refresh() {
   if (busy) return;
   const epoch = ++generation;
@@ -85,7 +110,7 @@ async function refresh() {
       throw new Error(
         "Open an HTTP or HTTPS page and click the Gauge toolbar icon.",
       );
-    const data = await callPage(tabId, { kind: "scan" });
+    const data = await scanPage(tabId);
     const scope = storageKeys(data.page.origin, data.page.path);
     const stored = await chrome.storage.local.get([
       scope.tests,
@@ -115,7 +140,7 @@ async function refresh() {
     notice(
       "Could not inspect this page. " +
         error.message +
-        " Open the toolbar icon again on the target page to grant access.",
+        " If access is unavailable, click the Gauge toolbar icon on the target page.",
     );
   } finally {
     if (epoch === generation) {
@@ -186,7 +211,9 @@ function render() {
         ? "Native WebMCP"
         : "Markup only";
   $("connection").dataset.live = String(Boolean(page?.native && !loading));
+  $("openPage").hidden = panel;
   $("openPage").disabled = !page;
+  $("switchView").disabled = tabId === null || busy;
   $("refresh").disabled = busy || loading || tabId === null;
   if (view === "inspect") {
     renderCatalog();
@@ -660,6 +687,21 @@ document.querySelectorAll("[data-view]").forEach((node) =>
     render();
   }),
 );
+$("switchView").append(
+  document.createTextNode(panel ? "Open in tab" : "Open in side panel"),
+  icon("go"),
+);
+$("switchView").addEventListener("click", async () => {
+  try {
+    if (panel) await openWorkspace(tabId);
+    else {
+      const focused = chrome.tabs.update(tabId, { active: true });
+      await Promise.all([focused, openSidePanel(tabId)]);
+    }
+  } catch (error) {
+    notice("Could not switch views. " + error.message);
+  }
+});
 $("filter").addEventListener("input", renderCatalog);
 $("refresh").addEventListener("click", refresh);
 $("openPage").addEventListener("click", async () => {

@@ -1,16 +1,17 @@
 {
   "manifest_version": 3,
   "name": "WebMCP Gauge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Inspect WebMCP tools on the current page, run repeatable tests, and compare tool schemas against a saved baseline.",
   "minimum_chrome_version": "155",
   "permissions": [
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "sidePanel"
   ],
   "action": {
-    "default_title": "Inspect this page with WebMCP Gauge"
+    "default_title": "Open WebMCP Gauge in the side panel"
   },
   "background": {
     "service_worker": "background.js",

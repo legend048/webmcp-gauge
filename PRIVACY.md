@@ -1,6 +1,6 @@
 # WebMCP Gauge privacy policy
 
-Effective December 4, 2026. This policy applies to WebMCP Gauge 1.0.
+Effective December 4, 2026. This policy applies to WebMCP Gauge versions 1.0 and 1.1.
 
 WebMCP Gauge processes data locally in your Chrome profile. The developer receives no browsing activity, tool inputs, tool responses or usage analytics. The extension contains no advertising, tracking services, AI providers or account system.
 
