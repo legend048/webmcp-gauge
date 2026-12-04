@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Station Archive | Gauge demo</title>
+    <style>
+      body {
+        background: #eef3e9;
+        color: #193b2e;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        max-width: 680px;
+        padding: 7vh 24px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 44px;
+        letter-spacing: -0.05em;
+        margin: 0;
+      }
+      section {
+        background: white;
+        border: 1px solid #c3d2c4;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 16px;
+      }
+      button,
+      input {
+        font: inherit;
+        padding: 6px 10px;
+      }
+      code {
+        font-size: 14px;
+      }
+      p {
+        margin: 8px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Station Archive</h1>
+    <p>A local WebMCP test page with sample weather station records.</p>
+    <section>
+      <strong>Inspect this page</strong>
+      <p>
+        Click the Gauge toolbar icon. Select <code>get_reading</code> and use
+        station <code>NTH-01</code>. The sample temperature is always 18.4 °C.
+      </p>
+      <p id="status" role="status">Checking native WebMCP…</p>
+    </section>
+    <section>
+      <strong>Compare two catalogs</strong>
+      <p>
+        Save a baseline in Gauge. Then enable the optional station status tool
+        here and refresh the catalog.
+      </p>
+      <button id="toggle" disabled>Enable station status tool</button>
+    </section>
+    <section>
+      <form
+        toolname="find_station"
+        tooldescription="Find a station by its archive code."
+        toolautosubmit
+      >
+        <label>Station code <input name="station" required /></label>
+        <button>Find station</button>
+      </form>
+      <output id="found"></output>
+    </section>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>
